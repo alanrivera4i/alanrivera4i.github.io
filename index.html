@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft: Menú del Medio Ambiente</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', monospace;
+            image-rendering: pixelated;
+        }
+
+        body {
+            /* Fondo clásico de bloques de tierra de Minecraft */
+            background-color: #3a2f23;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                radial-gradient(circle at 50% 50%, #4e3f30 25%, transparent 25%),
+                radial-gradient(circle at 0 0, #2d241a 10%, transparent 10%);
+            background-size: 40px 40px;
+            color: #ffffff;
+            padding: 30px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Ventana del Menú Principal (GUI) */
+        .menu-window {
+            width: 100%;
+            max-width: 680px;
+            background-color: #c6c6c6; /* Gris de interfaz */
+            border: 6px solid #373737;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #555555;
+            border-bottom-color: #555555;
+            padding: 25px;
+            box-shadow: 0px 12px 0px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Banner de Título (Bloque de hojas) */
+        .banner-bosque {
+            background-color: #2e6628;
+            border: 4px solid #000;
+            border-bottom: 8px solid #1d4418;
+            padding: 15px;
+            text-align: center;
+            box-shadow: inset 0 -6px 0 #132d10;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 14px;
+            color: #ffffff;
+            text-shadow: 3px 3px 0px #132d10;
+        }
+
+        h2 {
+            font-size: 11px;
+            color: #373737;
+            margin: 25px 0 12px 0;
+            text-transform: uppercase;
+        }
+
+        p.intro {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #140c1c; /* Caja de texto oscura */
+            border: 4px solid #2d1654;
+            padding: 15px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* Lista de Problemas (Slots de Inventario) */
+        .grid-alertas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .slot-alerta {
+            background-color: #8b8b8b;
+            border: 4px solid #373737;
+            border-right-color: #ffffff;
+            border-bottom-color: #ffffff;
+            padding: 12px;
+            box-shadow: inset 3px 3px 0px #555555;
+        }
+
+        .slot-alerta h3 {
+            font-size: 9px;
+            color: #ff5555; /* Rojo peligro */
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        .slot-alerta p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        /* Botones de Acción (Estilo Botón de Menú de Minecraft) */
+        .lista-soluciones {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .boton-mc {
+            background-color: #999999;
+            border: 3px solid #000000;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #555555;
+            border-bottom-color: #555555;
+            padding: 12px;
+            color: #e0e0e0;
+            text-shadow: 2px 2px 0px #373737;
+            font-size: 11px;
+            text-align: left;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Efecto cuando pasas el mouse por encima del botón */
+        .boton-mc:hover {
+            background-color: #55ff55; /* Se ilumina en verde brillante */
+            border-top-color: #aaffaa;
+            border-left-color: #aaffaa;
+            border-right-color: #00aa00;
+            border-bottom-color: #00aa00;
+            color: #000000;
+            text-shadow: none;
+            cursor: pointer;
+        }
+
+        .numero-verde {
+            color: #ffff55; /* Oro */
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 8px;
+            color: #7c7c7c;
+        }
+
+        @media (max-width: 600px) {
+            .grid-alertas { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-window">
+        
+        <div class="banner-bosque">
+            <h1>🌍 OBJETIVO: PROTEGER EL MEDIO AMBIENTE 🌍</h1>
+        </div>
+
+        <p class="intro">
+            ¡El Overworld está en peligro! El cambio climático, la contaminación y la pérdida de árboles están destruyendo nuestros biomas reales. Sigue esta guía rápida para reparar el mapa.
+        </p>
+
+        <h2>⚠️ Amenazas Detectadas (Problemas)</h2>
+        <div class="grid-alertas">
+            <div class="slot-alerta">
+                <h3>[!] CAMBIO CLIMÁTICO</h3>
+                <p>El planeta se calienta por gases contaminantes, alterando el clima.</p>
+            </div>
+            <div class="slot-alerta">
+                <h3>[!] CONTAMINACIÓN</h3>
+                <p>Plásticos y basura dañan los océanos y los hábitats de los animales.</p>
+            </div>
+        </div>
+
+        <h2>🛠️ Crafteo de Soluciones (Acciones)</h2>
+        <div class="lista-soluciones">
+            
+            <div class="boton-mc">
+                <span class="numero-verde">01.</span>
+                <span>Ahorra Energía: Apaga luces y desconecta cargadores.</span>
+            </div>
+
+            <div class="boton-mc">
+                <span class="numero-verde">02.</span>
+                <span>Usa las 3R: Reduce desechos, reutiliza botes y recicla cartón.</span>
+            </div>
+
+            <div class="boton-mc">
+                <span class="numero-verde">03.</span>
+                <span>Cuida el Agua: Cierra las llaves y no desperdicies agua limpia.</span>
+            </div>
+
+            <div class="boton-mc">
+                <span class="numero-verde">04.</span>
+                <span>Planta Vida: Siembra árboles y cuida las plantas de tu zona.</span>
+            </div>
+
+        </div>
+
+        <footer>
+            <p>EcoPlaneta 2026 - Servidor en Modo Sostenible</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
