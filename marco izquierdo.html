@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft: Menú Ecológico Global (Marco Izquierdo)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', monospace;
+            image-rendering: pixelated;
+        }
+
+        body {
+            /* Fondo clásico de bloques de tierra de Minecraft */
+            background-color: #3a2f23;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                radial-gradient(circle at 50% 50%, #4e3f30 25%, transparent 25%),
+                radial-gradient(circle at 0 0, #2d241a 10%, transparent 10%);
+            background-size: 40px 40px;
+            color: #ffffff;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* DISEÑO DE LAYOUT PRINCIPAL (Pantalla Dividida - Izquierda a Derecha) */
+        .game-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr; 
+            gap: 20px;
+            width: 100%;
+            max-width: 960px;
+        }
+
+        /* ================= MARCO DE NAVEGACIÓN (IZQUIERDA) ================= */
+        .left-sidebar {
+            background-color: #2e2216; /* Madera oscura / Fondo de cofre */
+            border: 6px solid #1c150e;
+            padding: 20px 15px;
+            box-shadow: 0px 12px 0px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sidebar-title {
+            font-size: 9px;
+            color: #ffaa00; /* Color Oro */
+            text-align: center;
+            text-shadow: 2px 2px 0px #000;
+            border-bottom: 4px dashed #ffaa00;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Menú con Viñetas estilo Inventario */
+        .menu-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .menu-items li {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Enlaces estilizados como pestañas del juego */
+        .menu-items a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 9px;
+            background-color: #4a3b2c; /* Botón de madera */
+            border: 3px solid #000;
+            border-top-color: #7d6349;
+            border-left-color: #7d6349;
+            padding: 12px 8px;
+            box-shadow: inset -2px -2px 0px #2d241a;
+            transition: all 0.2s ease;
+        }
+
+        /* Viñetas personalizadas (Cuadrados de ítems) antes del texto */
+        .menu-items a::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #55ff55;
+            border: 2px solid #000;
+            box-shadow: inset 1px 1px 0px #fff;
+            flex-shrink: 0;
+        }
+
+        /* Diferentes colores de viñetas según el tema */
+        .menu-items .item-composta::before { background-color: #ffaa00; } /* Oro/Marrón */
+        .menu-items .item-cuidado::before { background-color: #55ff55; }  /* Verde Esmeralda */
+        .menu-items .item-reciclaje::before { background-color: #55ffff; }/* Azul Diamante */
+
+        /* Efecto Hover del Menú Izquierdo */
+        .menu-items a:hover {
+            background-color: #ffff55; /* Cambia a amarillo activo */
+            color: #000000;
+            border-top-color: #fff;
+            border-left-color: #fff;
+            text-shadow: none;
+            transform: translateX(4px); /* Se desplaza ligeramente a la derecha */
+        }
+
+        .menu-items a:hover::before {
+            border-color: #000;
+            box-shadow: none;
+        }
+
+        /* ================= VENTANA DE CONTENIDO (DERECHA) ================= */
+        .menu-window {
+            background-color: #c6c6c6; /* Gris de interfaz */
+            border: 6px solid #373737;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #555555;
+            border-bottom-color: #555555;
+            padding: 25px;
+            box-shadow: 0px 12px 0px rgba(0, 0, 0, 0.6);
+        }
+
+        .banner-bosque {
+            background-color: #2e6628;
+            border: 4px solid #000;
+            border-bottom: 8px solid #1d4418;
+            padding: 15px;
+            text-align: center;
+            box-shadow: inset 0 -6px 0 #132d10;
+            margin-bottom: 25px;
+        }
+
+        h1 { font-size: 12px; color: #ffffff; text-shadow: 2px 2px 0px #132d10; }
+        h2 { font-size: 10px; color: #373737; margin: 25px 0 12px 0; text-transform: uppercase; }
+
+        p.intro {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #140c1c;
+            border: 4px solid #2d1654;
+            padding: 15px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .lista-soluciones {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .boton-mc {
+            background-color: #999999;
+            border: 3px solid #000000;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #555555;
+            border-bottom-color: #555555;
+            padding: 12px;
+            color: #e0e0e0;
+            text-shadow: 2px 2px 0px #373737;
+            font-size: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .numero-verde { color: #ffff55; }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 8px;
+            color: #7c7c7c;
+            grid-column: span 2; 
+        }
+
+        @media (max-width: 768px) {
+            .game-layout { grid-template-columns: 1fr; }
+            footer { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-layout">
+        
+        <aside class="left-sidebar">
+            <div class="sidebar-title">QUEST MENU</div>
+            
+            <ul class="menu-items">
+                <li>
+                    <a href="composta.html" class="item-composta">COMPOSTA</a>
+                </li>
+                <li>
+                    <a href="cuidado.html" class="item-cuidado">CUIDADO</a>
+                </li>
+                <li>
+                    <a href="ceciclaje.html" class="item-reciclaje">RECICLAJE</a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="menu-window">
+            <div class="banner-bosque">
+                <h1>🌍 OBJETIVO: PROTEGER EL OVERWORLD 🌍</h1>
+            </div>
+
+            <p class="intro">
+                ¡El servidor de la Tierra está sufriendo cambios! El calentamiento global y los residuos están alterando el ecosistema. Usa el menú de la izquierda para navegar entre las guías de reparación.
+            </p>
+
+            <h2>⚠️ Amenazas en el Mapa</h2>
+            <div class="lista-soluciones" style="margin-bottom: 20px;">
+                <div class="boton-mc">
+                    <span class="numero-verde">[!]</span> Cambios drásticos en el clima destruyen biomas.
+                </div>
+                <div class="boton-mc">
+                    <span class="numero-verde">[!]</span> Basura acumulada daña los océanos y animales.
+                </div>
+            </div>
+
+            <h2>🛠️ Acciones de Crafteo Global</h2>
+            <div class="lista-soluciones">
+                <div class="boton-mc">
+                    <span class="numero-verde">01.</span> Apaga las luces innecesarias en tu base.
+                </div>
+                <div class="boton-mc">
+                    <span class="numero-verde">02.</span> Evita tirar materiales valiosos a la basura.
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>EcoPlaneta 2026 - Selecciona una pestaña del menú izquierdo para comenzar la misión</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>

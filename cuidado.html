@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft: Edición Salvar el Planeta</title>
+    <style>
+        /* Importamos la fuente pixel oficial */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', monospace;
+            image-rendering: pixelated;
+        }
+
+        body {
+            /* Fondo con textura de bloque de Bedrock/Roca Madre para el fondo profundo */
+            background-color: #222222;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                repeating-linear-gradient(0deg, #111 0px, #111 4px, #222 4px, #222 8px);
+            background-size: 32px 32px;
+            color: #ffffff;
+            padding: 40px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Ventana de Interfaz Gráfica (GUI) */
+        .gui-container {
+            width: 100%;
+            max-width: 780px;
+            background-color: #c6c6c6; /* Gris del inventario */
+            border: 6px solid #373737;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #555555;
+            border-bottom-color: #555555;
+            padding: 25px;
+            box-shadow: 0px 15px 0px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Banner Principal - Estilo bloque de hojas/árbol */
+        .biome-banner {
+            background-color: #1f5f1f; 
+            border: 4px solid #000;
+            border-bottom: 8px solid #143f14;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 -6px 0 #0d2b0d, 0 6px 0 rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 16px;
+            color: #55ff55; /* Verde brillante */
+            text-shadow: 3px 3px 0px #004400;
+            line-height: 1.5;
+        }
+
+        h2 {
+            font-size: 11px;
+            color: #222222;
+            margin: 30px 0 15px 0;
+            text-shadow: 1px 1px 0px #ffffff;
+            text-transform: uppercase;
+        }
+
+        /* Cuadro de texto explicativo (Tooltip de ítem raro) */
+        .tooltip-box {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #120318; /* Fondo morado oscuro de MC */
+            border: 4px solid #2c0a4d;
+            padding: 15px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            border-radius: 4px;
+        }
+
+        /* CUADRÍCULA DE LOGROS (Estrategias Ecofriendly) */
+        .grid-crafting {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Slots de ítems de inventario */
+        .inventory-slot {
+            background-color: #8b8b8b;
+            border: 4px solid #373737;
+            border-right-color: #ffffff;
+            border-bottom-color: #ffffff;
+            padding: 15px;
+            box-shadow: inset 3px 3px 0px #555555;
+        }
+
+        .inventory-slot h3 {
+            font-size: 10px;
+            color: #ffff55; /* Oro */
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .inventory-slot ul {
+            list-style: none;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 13px;
+            color: #e0e0e0;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .inventory-slot li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        /* SECCIÓN DE MISIONES (Acciones Diarias) */
+        .quest-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quest-card {
+            background-color: #2e2e2e;
+            border: 3px solid #707070;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            box-shadow: inset 0 0 12px #000;
+        }
+
+        .quest-icon {
+            width: 45px;
+            height: 45px;
+            background-color: #555555;
+            border: 3px solid #8b8b8b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        /* Efecto al pasar por encima de una misión */
+        .quest-card:hover {
+            border-color: #55ff55;
+            background-color: #1c2e1c;
+        }
+
+        .quest-card:hover .quest-icon {
+            background-color: #44aa44;
+            border-color: #55ff55;
+        }
+
+        .quest-info h4 {
+            font-size: 9px;
+            color: #55ffff; /* Color diamante/cian */
+            margin-bottom: 6px;
+        }
+
+        .quest-info p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            color: #dbdbdb;
+        }
+
+        /* Zona de Peligro: Bloque de Lava/Nether */
+        .nether-zone {
+            background-color: #300a0a;
+            border: 4px solid #ff5555;
+            padding: 18px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: inset 0 0 20px #000;
+        }
+
+        .nether-zone h3 {
+            color: #ff5555;
+            font-size: 11px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .nether-zone p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffaaaa;
+            line-height: 1.5;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            font-size: 8px;
+            color: #888888;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .quest-card { flex-direction: column; text-align: center; }
+            h1 { font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gui-container">
+        
+        <div class="biome-banner">
+            <h1>🌍 MISIONES ECONÓMICAS: SALVA EL OVERWORLD 🌍</h1>
+        </div>
+
+        <div class="tooltip-box">
+            Al igual que proteges tu aldea de los creepers, nuestro planeta real necesita defensa contra la contaminación, el cambio climático y la destrucción de recursos. ¡Completa estas tareas para mantener el mapa con vida!
+        </div>
+
+        <h2>📦 Inventario de Recursos Esenciales (Las 3 Erres)</h2>
+        <div class="grid-crafting">
+            
+            <div class="inventory-slot">
+                <h3>[x64] REDUCIR</h3>
+                <ul>
+                    <li>⚡ Apaga luces que no uses.</li>
+                    <li>🛍️ Di no a plásticos de un solo uso.</li>
+                    <li>🚿 Cierra la llave al lavarte los dientes.</li>
+                </ul>
+            </div>
+
+            <div class="inventory-slot">
+                <h3>[x64] REUTILIZAR</h3>
+                <ul>
+                    <li>🎒 Usa bolsas de tela para ir al súper.</li>
+                    <li>🧴 Dale una segunda vida a botellas y botes.</li>
+                    <li>📝 Usa las hojas de papel por ambos lados.</li>
+                </ul>
+            </div>
+
+            <div class="inventory-slot">
+                <h3>[x64] RECICLAR</h3>
+                <ul>
+                    <li>🗑️ Separa plástico, vidrio y cartón.</li>
+                    <li>🔋 Lleva las baterías a centros especiales.</li>
+                    <li>🍂 Haz composta con tus desechos orgánicos.</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <h2>⚔️ Quests Activas: Acciones Diarias</h2>
+        <div class="quest-list">
+            
+            <div class="quest-card">
+                <div class="quest-icon">💧</div>
+                <div class="quest-info">
+                    <h4>Siguiente nivel: ¡Ahorro de Agua!</h4>
+                    <p>Repara fugas en casa y recolecta agua de lluvia. No gastes agua limpia innecesariamente.</p>
+                </div>
+            </div>
+
+            <div class="quest-card">
+                <div class="quest-icon">☀️</div>
+                <div class="quest-info">
+                    <h4>Siguiente nivel: ¡Eficiencia Energética!</h4>
+                    <p>Usa focos ahorradores y aprovecha al máximo la luz del sol antes de encender tus interruptores.</p>
+                </div>
+            </div>
+
+            <div class="quest-card">
+                <div class="quest-icon">🌱</div>
+                <div class="quest-info">
+                    <h4>Siguiente nivel: ¡Reforestación!</h4>
+                    <p>Planta árboles y cuida las áreas verdes de tu comunidad. Los árboles limpian el aire que respiras.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="nether-zone">
+            <h3>🔥¡ADVERTENCIA DE GENERACIÓN DE LAVA!🔥</h3>
+            <p>La quema de basura, el desperdicio masivo de energía y tirar químicos al agua destruyen los biomas naturales. Si no cuidamos el Overworld, terminaremos viviendo en un Nether hostil.</p>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Planeta Tierra - Servidor Sostenible Protegido</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>

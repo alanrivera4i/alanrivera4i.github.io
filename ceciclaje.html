@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft: Sistema de Reciclaje Automático</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', monospace;
+            image-rendering: pixelated;
+        }
+
+        body {
+            /* Fondo con textura que simula bloques de tablones de madera oscuros */
+            background-color: #312113;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                repeating-linear-gradient(90deg, #2c1e11 0px, #2c1e11 4px, #3a2717 4px, #3a2717 40px);
+            background-size: 40px 40px;
+            color: #ffffff;
+            padding: 40px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Contenedor Interfaz de Usuario (GUI) */
+        .gui-chest {
+            width: 100%;
+            max-width: 780px;
+            background-color: #c6c6c6;
+            border: 6px solid #373737;
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #555555;
+            border-bottom-color: #555555;
+            padding: 25px;
+            box-shadow: 0px 15px 0px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Banner - Estilo barra de experiencia / Redstone */
+        .redstone-banner {
+            background-color: #901414;
+            border: 4px solid #000;
+            border-bottom: 8px solid #5a0d0d;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 -6px 0 #420a0a, 0 6px 0 rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 14px;
+            color: #ff5555; /* Rojo Redstone */
+            text-shadow: 3px 3px 0px #300000;
+            line-height: 1.5;
+        }
+
+        h2 {
+            font-size: 11px;
+            color: #222222;
+            margin: 30px 0 15px 0;
+            text-shadow: 1px 1px 0px #ffffff;
+            text-transform: uppercase;
+        }
+
+        /* Caja de texto informativa */
+        .lore-box {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #1a1a1a;
+            border: 4px solid #444444;
+            padding: 15px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        /* SISTEMA DE COFRES (Clasificación de residuos) */
+        .chest-sorting {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Slot que simula un cofre de almacenamiento */
+        .chest-slot {
+            background-color: #8b8b8b;
+            border: 4px solid #373737;
+            border-right-color: #ffffff;
+            border-bottom-color: #ffffff;
+            padding: 15px;
+            box-shadow: inset 3px 3px 0px #555555;
+        }
+
+        .chest-slot h3 {
+            font-size: 10px;
+            margin-bottom: 12px;
+            text-shadow: 2px 2px 0px #000;
+            text-align: center;
+        }
+
+        /* Colores de los diferentes contenedores/cofres de reciclaje */
+        .recicla-azul h3 { color: #55ffff; }    /* Papel / Diamante */
+        .recicla-amarillo h3 { color: #ffff55; }/* Plástico / Oro */
+        .recicla-verde h3 { color: #55ff55; }   /* Vidrio / Esmeralda */
+
+        .chest-slot ul {
+            list-style: none;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 13px;
+            color: #e0e0e0;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .chest-slot li {
+            margin-bottom: 8px;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 6px;
+            border: 2px solid #555;
+        }
+
+        /* PROCESO DE RECICLAJE (Estilo Horno / Fundición) */
+        .furnace-process {
+            background-color: #2e2e2e;
+            border: 4px solid #1a1a1a;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: inset 0 0 15px #000;
+        }
+
+        .process-node {
+            border: 3px solid #707070;
+            background-color: #3c3c3c;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .process-node:hover {
+            border-color: #ffaa00; /* Color fuego del horno */
+            background-color: #4a3622;
+        }
+
+        .item-count {
+            width: 35px;
+            height: 35px;
+            background-color: #222;
+            border: 2px solid #111;
+            color: #ffaa00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .process-info h4 {
+            font-size: 9px;
+            color: #ffaa00;
+            margin-bottom: 4px;
+        }
+
+        .process-info p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            font-weight: bold;
+            color: #dddddd;
+        }
+
+        /* Drop de Basura Organizada basura que no se recicla */
+        .trash-drop {
+            background-color: #261111;
+            border: 4px solid #ff5555;
+            padding: 15px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: inset 0 0 15px #000;
+        }
+
+        .trash-drop h3 {
+            color: #ff5555;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .trash-drop p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffcccc;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            font-size: 8px;
+            color: #888888;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        @media (max-width: 600px) {
+            .process-node { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gui-chest">
+        
+        <div class="redstone-banner">
+            <h1>⚙️ SISTEMA DE CLASIFICACIÓN DE RESIDUOS v1.0 ⚙️</h1>
+        </div>
+
+        <div class="lore-box">
+            ¿Inventario lleno de basura? No la dejes caer al agua ni la quemes en la lava. Clasificar tus materiales usados permite fundirlos y craftearlos de nuevo, ahorrando valiosos recursos del Overworld.
+        </div>
+
+        <h2>🗃️ Cofres de Clasificación (¿Dónde va cada ítem?)</h2>
+        <div class="chest-sorting">
+            
+            <div class="chest-slot recicla-azul">
+                <h3>[COFRE AZUL] papel</h3>
+                <ul>
+                    <li>📦 Cajas de cartón</li>
+                    <li>📄 Periódicos viejos</li>
+                    <li>✉️ Sobres y folletos</li>
+                    <li>🧻 Tubos de cartón</li>
+                </ul>
+            </div>
+
+            <div class="chest-slot recicla-amarillo">
+                <h3>[COFRE AMARILLO] plástico</h3>
+                <ul>
+                    <li>🧴 Botellas de agua</li>
+                    <li>🛍️ Bolsas plásticas</li>
+                    <li>🥫 Latas de aluminio</li>
+                    <li>🥛 Envases de leche</li>
+                </ul>
+            </div>
+
+            <div class="chest-slot recicla-verde">
+                <h3>[COFRE VERDE] vidrio</h3>
+                <ul>
+                    <li>🍾 Botellas de vidrio</li>
+                    <li>🫙 Frascos de conservas</li>
+                    <li>🧪 Envases de perfume</li>
+                    <li>💎 Tarros de vidrio</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <h2>🔥 Proceso de Fundición: Mecánicas del Reciclaje</h2>
+        <div class="furnace-process">
+            
+            <div class="process-node">
+                <div class="item-count">01</div>
+                <div class="process-info">
+                    <h4>Paso 1: Separación en la base</h4>
+                    <p>Limpia los envases para que no tengan restos de comida líquida antes de meterlos en los cofres.</p>
+                </div>
+            </div>
+
+            <div class="process-node">
+                <div class="item-count">02</div>
+                <div class="process-info">
+                    <h4>Paso 2: Recolección del Loot</h4>
+                    <p>Los camiones recolectores transportan los materiales divididos hacia las zonas de procesamiento industrial.</p>
+                </div>
+            </div>
+
+            <div class="process-node">
+                <div class="item-count">03</div>
+                <div class="process-info">
+                    <h4>Paso 3: Super Crafteo</h4>
+                    <p>Los materiales se trituran, se funden y se moldean creando nuevos ítems listos para volver al mercado.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="trash-drop">
+            <h3>⚠️ ÍTEMS NO RECICLABLES (BASURA GENERAL) ⚠️</h3>
+            <p>Servilletas sucias, espejos rotos, cerámica, pañales y colillas de cigarrillo no pueden ser procesados. Estos van al contenedor de basura general para evitar que arruinen los cofres de reciclaje.</p>
+        </div>
+
+        <footer>
+            <p>Servidor Limpio v1.20 - Recicla para evitar el despawn de los recursos</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>

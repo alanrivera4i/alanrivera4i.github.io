@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft: Guía del Compostador Avanzado</title>
+    <style>
+        /* Importamos la fuente pixel oficial de la comunidad */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', monospace;
+            image-rendering: pixelated;
+        }
+
+        body {
+            /* Fondo con textura pixelada de roca (Stone) mediante degradados */
+            background-color: #555555;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+                repeating-linear-gradient(45deg, #444 0px, #444 2px, #555 2px, #555 10px, #333 10px, #333 12px);
+            background-size: 60px 60px;
+            color: #ffffff;
+            padding: 40px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Interfaz de Menú / Contenedor Principal */
+        .gui-container {
+            width: 100%;
+            max-width: 760px;
+            background-color: #c6c6c6;
+            border: 6px solid #373737;
+            /* Bordes 3D del inventario clásico */
+            border-top-color: #ffffff;
+            border-left-color: #ffffff;
+            border-right-color: #555555;
+            border-bottom-color: #555555;
+            padding: 25px;
+            box-shadow: 0px 15px 0px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+
+        /* Barra de Título estilo Bloque de Césped */
+        .title-banner {
+            background-color: #5b8731;
+            border: 4px solid #000;
+            border-bottom: 8px solid #4a6f28;
+            padding: 15px;
+            text-align: center;
+            box-shadow: inset 0 -6px 0 #3a5620, 0 6px 0 rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 16px;
+            color: #ffffff;
+            text-shadow: 3px 3px 0px #2a3d16;
+            line-height: 1.4;
+        }
+
+        h2 {
+            font-size: 12px;
+            color: #373737;
+            margin: 30px 0 15px 0;
+            text-shadow: 1px 1px 0px #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Texto descriptivo estilo burbuja de diálogo */
+        .lore-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #140c1c; /* Fondo oscuro de tooltips */
+            border: 4px solid #2d1654; /* Borde morado de tooltip */
+            padding: 15px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            border-radius: 4px;
+        }
+
+        /* CONTENEDOR DE CRAFTEO (Mesa de trabajo visual) */
+        .crafting-zone {
+            display: grid;
+            grid-template-columns: 1fr 40px 1fr;
+            align-items: center;
+            gap: 10px;
+            background: #8b8b8b;
+            padding: 20px;
+            border: 4px solid #373737;
+            border-bottom-color: #fff;
+            border-right-color: #fff;
+            margin-bottom: 25px;
+        }
+
+        /* Slots de Inventario Individuales */
+        .slots-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .slot {
+            background-color: #8b8b8b;
+            border: 4px solid #373737;
+            border-right-color: #ffffff;
+            border-bottom-color: #ffffff;
+            padding: 15px;
+            box-shadow: inset 3px 3px 0px #555555;
+        }
+
+        .slot h3 {
+            font-size: 10px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .verdes h3 { color: #55ff55; }
+        .marrones h3 { color: #ffaa00; }
+
+        .slot ul {
+            list-style: none;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 14px;
+            color: #e0e0e0;
+            text-shadow: 2px 2px 0px #000;
+            padding-left: 5px;
+        }
+
+        .slot li {
+            margin-bottom: 6px;
+        }
+
+        /* Flecha de Crafteo */
+        .crafting-arrow {
+            font-size: 24px;
+            color: #373737;
+            text-align: center;
+            text-shadow: 1px 1px 0px #fff;
+        }
+
+        /* PASOS: Lista de logros (Advancements) */
+        .advancements-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .advancement-card {
+            background-color: #212121;
+            border: 3px solid #a6a6a6;
+            padding: 15px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            position: relative;
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        .advancement-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #721212; /* Color de logro no completado */
+            border: 3px solid #ff5555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        .advancement-card:hover .advancement-icon {
+            background-color: #217212; /* Cambia a verde al pasar el mouse */
+            border-color: #55ff55;
+        }
+
+        .advancement-info h4 {
+            font-size: 10px;
+            color: #ffff55; /* Amarillo oro */
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .advancement-info p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            color: #aaeaaa;
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Alerta de peligro estilo pantalla de muerte / Mobs */
+        .danger-zone {
+            background-color: #4a0000;
+            border: 4px solid #ff5555;
+            padding: 15px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: inset 0 0 15px #000;
+        }
+
+        .danger-zone h3 {
+            color: #ff5555;
+            font-size: 12px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .danger-zone p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffbaba;
+            line-height: 1.4;
+        }
+
+        /* Pie de página */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 8px;
+            color: #777777;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        /* Diseño Responsivo */
+        @media (max-width: 600px) {
+            .crafting-zone {
+                grid-template-columns: 1fr;
+            }
+            .crafting-arrow {
+                transform: rotate(90deg);
+                margin: 5px 0;
+            }
+            h1 { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gui-container">
+        
+        <div class="title-banner">
+            <h1>⚙️ GUÍA DEL COMPOSTADOR v2.0 ⚙️</h1>
+        </div>
+        
+        <div class="lore-text">
+            ¿Quieres fabricar el mejor abono orgánico? Olvídate de tirar los residuos a la basura. Sigue esta receta de crafteo real para transformar tus desechos en nutrientes.
+        </div>
+
+        <h2><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23ffaa00'/></svg>" alt=""> Inventory: Ingredientes Necesarios</h2>
+        
+        <div class="crafting-zone">
+            <div class="slots-container">
+                <div class="slot verdes">
+                    <h3>[x64] MATERIALES VERDES</h3>
+                    <ul>
+                        <li>🌿 Restos de frutas</li>
+                        <li>🍎 Verduras</li>
+                        <li>☕ Café usado</li>
+                        <li>🥚 Cáscaras de huevo</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="crafting-arrow">➡️</div>
+
+            <div class="slots-container">
+                <div class="slot marrones">
+                    <h3>[x64] MATERIALES MARRONES</h3>
+                    <ul>
+                        <li>🍂 Hojas secas</li>
+                        <li>📦 Cartón triturado</li>
+                        <li>🪓 Ramitas y aserrín</li>
+                        <li>📄 Papel sin tinta</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <h2><img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2355ff55'/></svg>" alt=""> Quest: Pasos de Crafteo</h2>
+        
+        <div class="advancements-container">
+            
+            <div class="advancement-card">
+                <div class="advancement-icon">📦</div>
+                <div class="advancement-info">
+                    <h4>Logro obtenido: ¡Paso 01!</h4>
+                    <p>Encuentra o fabrica un contenedor con ventilación en un lugar con sombra.</p>
+                </div>
+            </div>
+
+            <div class="advancement-card">
+                <div class="advancement-icon">🪵</div>
+                <div class="advancement-info">
+                    <h4>Logro obtenido: ¡Paso 02!</h4>
+                    <p>Coloca una capa de marrones abajo, y luego ve alternando con capas de verdes.</p>
+                </div>
+            </div>
+
+            <div class="advancement-card">
+                <div class="advancement-icon">💧</div>
+                <div class="advancement-info">
+                    <h4>Logro obtenido: ¡Paso 03!</h4>
+                    <p>Agrega agua para mantenerlo húmedo (¡no lo inundes como un bloque de agua!).</p>
+                </div>
+            </div>
+
+            <div class="advancement-card">
+                <div class="advancement-icon">⛏️</div>
+                <div class="advancement-info">
+                    <h4>Logro obtenido: ¡Paso 04!</h4>
+                    <p>Mezcla todo con una pala una vez por semana para darle oxígeno al proceso.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="danger-zone">
+            <h3>⚠️ ¡CUIDADO CON EL GRIEFEO! ⚠️</h3>
+            <p>No arrojes carne, huesos, lácteos, grasas ni heces de mascotas, o generarás mal olor y arruinarás el inventario.</p>
+        </div>
+
+        <footer>
+            <p>EcoComposta 2026 - Hecho en Modo Supervivencia</p>
+        </footer>
+    </div>
+
+</body>
+</html>
