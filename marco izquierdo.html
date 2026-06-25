@@ -51,6 +51,12 @@
             gap: 15px;
         }
 
+        /* Título del menú convertido en enlace para volver al Index */
+        .sidebar-title-link {
+            text-decoration: none;
+            display: block;
+        }
+
         .sidebar-title {
             font-size: 9px;
             color: #ffaa00; /* Color Oro */
@@ -59,6 +65,11 @@
             border-bottom: 4px dashed #ffaa00;
             padding-bottom: 10px;
             margin-bottom: 10px;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-title-link:hover .sidebar-title {
+            color: #ffff55; /* Brillo amarillo al pasar el cursor */
         }
 
         /* Menú con Viñetas estilo Inventario */
@@ -204,7 +215,9 @@
     <div class="game-layout">
         
         <aside class="left-sidebar">
-            <div class="sidebar-title">QUEST MENU</div>
+            <a href="index.html" class="sidebar-title-link">
+                <div class="sidebar-title">QUEST MENU 🏠</div>
+            </a>
             
             <ul class="menu-items">
                 <li>
